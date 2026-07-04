@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Onde está o Cordeiro? — jornada interativa de grupo por Gênesis 22, João 1 e Apocalipse 5. Série Orações Matinais.">
+<title>Onde está o Cordeiro? — Gênesis 22 · João 1 · Apocalipse 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#F3E9D6;
+  --ivory-dim:#D2C5A8;
+  --gold:#D9A93E;
+  --gold-bright:#F0CE72;
+  --ink:#0C0A12;
+  --display:'Cinzel', 'Times New Roman', serif;
+  --body:'EB Garamond', Georgia, serif;
+
+  /* tema corrente (alterado por JS conforme o movimento) */
+  --bg-a:#1a1325;
+  --bg-b:#0c0a12;
+  --accent:#D9A93E;
+  --accent-soft:rgba(217,169,62,.16);
+  --glow:rgba(217,169,62,.22);
+}
+
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  margin:0; min-height:100vh;
+  font-family:var(--body);
+  color:var(--ivory);
+  background:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* luz litúrgica — fundo que transita por movimento */
+.sky{
+  position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(130% 90% at 50% -10%, var(--bg-a) 0%, var(--bg-b) 60%, #07060c 100%);
+  transition:background 1.6s ease;
+}
+.aurora{
+  position:fixed; inset:-20% -10% auto -10%; height:80vh; z-index:-1;
+  background:radial-gradient(45% 55% at 50% 0%, var(--glow) 0%, transparent 70%);
+  filter:blur(6px); opacity:.9;
+  transition:background 1.6s ease;
+  animation:breathe 12s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes breathe{ 0%,100%{ transform:translateY(-2%) scale(1);} 50%{ transform:translateY(2%) scale(1.06);} }
+.stars{ position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5; }
+
+/* ---------- barra de progresso / trilha ---------- */
+.rail{
+  position:sticky; top:0; z-index:30;
+  display:flex; align-items:center; gap:0;
+  padding:14px clamp(14px,4vw,40px);
+  backdrop-filter:blur(8px);
+  background:linear-gradient(to bottom, rgba(7,6,12,.72), rgba(7,6,12,0));
+}
+.brand{
+  font-family:var(--display); font-weight:600; letter-spacing:.14em;
+  font-size:13px; color:var(--ivory); white-space:nowrap; margin-right:auto;
+  text-transform:uppercase;
+}
+.brand small{ display:block; font-family:var(--body); font-size:10px; letter-spacing:.34em; color:var(--gold); margin-top:2px; }
+.steps{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; justify-content:flex-end; }
+.step{
+  appearance:none; border:none; cursor:pointer; background:transparent;
+  width:11px; height:11px; border-radius:50%;
+  border:1.5px solid rgba(243,233,214,.35);
+  transition:all .35s ease; padding:0; position:relative;
+}
+.step:hover{ border-color:var(--gold); transform:scale(1.15); }
+.step.done{ background:rgba(217,169,62,.55); border-color:var(--gold); }
+.step.active{ background:var(--gold); border-color:var(--gold-bright); box-shadow:0 0 0 4px var(--accent-soft); transform:scale(1.25); }
+.step .tip{
+  position:absolute; top:20px; left:50%; transform:translateX(-50%);
+  font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+  white-space:nowrap; color:var(--ivory-dim); opacity:0; pointer-events:none;
+  transition:opacity .25s; font-family:var(--body);
+}
+.step:hover .tip, .step.active .tip{ opacity:1; }
+
+/* ---------- palco ---------- */
+.stage{
+  max-width:920px; margin:0 auto;
+  padding:clamp(28px,6vh,70px) clamp(20px,5vw,44px) 200px;
+  min-height:74vh;
+}
+.station{ display:none; animation:rise .9s cubic-bezier(.16,.8,.3,1) both; }
+.station.show{ display:block; }
+@keyframes rise{ from{ opacity:0; transform:translateY(26px);} to{ opacity:1; transform:none;} }
+
+.eyebrow{
+  font-family:var(--body); text-transform:uppercase; letter-spacing:.42em;
+  font-size:11px; color:var(--gold); margin-bottom:18px;
+}
+h1{
+  font-family:var(--display); font-weight:700;
+  font-size:clamp(38px,8vw,76px); line-height:1.02; margin:0;
+  letter-spacing:.02em; color:var(--ivory);
+  text-shadow:0 2px 30px rgba(0,0,0,.5);
+}
+h2{
+  font-family:var(--display); font-weight:600;
+  font-size:clamp(28px,5vw,46px); line-height:1.08; margin:.1em 0 .2em;
+  color:var(--ivory);
+}
+.movt-num{
+  font-family:var(--body); font-style:italic; color:var(--gold);
+  letter-spacing:.2em; font-size:14px; text-transform:uppercase;
+}
+.lead{ font-size:clamp(18px,2.4vw,22px); line-height:1.7; color:var(--ivory); max-width:62ch; }
+p{ font-size:clamp(16px,2vw,19px); line-height:1.78; color:var(--ivory-dim); max-width:64ch; }
+strong{ color:var(--ivory); font-weight:600; }
+
+.verse{
+  font-style:italic; font-size:clamp(20px,3vw,27px); line-height:1.5;
+  color:var(--ivory); margin:30px 0; padding:6px 0 6px 26px;
+  border-left:2px solid var(--accent); max-width:60ch;
+}
+.verse .ref{
+  display:block; font-style:normal; font-family:var(--display);
+  font-size:12px; letter-spacing:.24em; color:var(--gold); margin-top:12px;
+}
+
+.emblema{ margin:6px 0 22px; }
+.emblema svg{ display:block; }
+
+.tags{ display:flex; flex-wrap:wrap; gap:10px; margin:24px 0; }
+.tag{
+  font-family:var(--body); font-size:15px; letter-spacing:.02em;
+  padding:8px 16px; border:1px solid rgba(243,233,214,.22); border-radius:30px;
+  color:var(--ivory); background:rgba(243,233,214,.04);
+}
+.sintese{
+  margin:28px 0 4px; font-family:var(--display); font-weight:500;
+  font-size:clamp(19px,2.6vw,24px); color:var(--gold-bright); letter-spacing:.03em;
+}
+
+/* botões */
+.btn{
+  appearance:none; cursor:pointer; font-family:var(--display); font-weight:500;
+  letter-spacing:.12em; text-transform:uppercase; font-size:13px;
+  padding:15px 30px; border-radius:2px; transition:all .3s ease;
+  border:1px solid var(--gold); color:var(--ink);
+  background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+  box-shadow:0 6px 24px -10px var(--glow);
+}
+.btn:hover{ transform:translateY(-2px); box-shadow:0 12px 30px -12px var(--glow); }
+.btn.ghost{
+  background:transparent; color:var(--ivory); border-color:rgba(243,233,214,.4);
+}
+.btn.ghost:hover{ border-color:var(--gold); color:var(--gold-bright); }
+.btn.small{ padding:11px 20px; font-size:11px; }
+
+/* navegação prev/next */
+.nav{
+  position:fixed; bottom:0; left:0; right:0; z-index:25;
+  display:flex; justify-content:space-between; align-items:center; gap:14px;
+  padding:18px clamp(16px,5vw,44px);
+  background:linear-gradient(to top, rgba(7,6,12,.92), rgba(7,6,12,0));
+  pointer-events:none;
+}
+.nav .btn{ pointer-events:auto; }
+.nav .spacer{ flex:1; }
+
+/* ---------- tríades interativas ---------- */
+.lens-tabs{ display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 26px; }
+.lens{
+  appearance:none; cursor:pointer; font-family:var(--body); font-size:15px;
+  padding:9px 18px; border-radius:30px; transition:all .25s;
+  border:1px solid rgba(243,233,214,.25); background:transparent; color:var(--ivory-dim);
+}
+.lens:hover{ color:var(--ivory); border-color:var(--gold); }
+.lens.on{ background:var(--accent-soft); border-color:var(--gold); color:var(--gold-bright); }
+.triade{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.col{
+  border:1px solid rgba(243,233,214,.14); border-radius:8px; padding:22px 20px;
+  background:rgba(243,233,214,.03); position:relative; overflow:hidden;
+  animation:rise .6s both;
+}
+.col:before{ content:""; position:absolute; top:0; left:0; right:0; height:4px; }
+.col.s22:before{ background:#A23A4C; } .col.s23:before{ background:#3E8C66; } .col.s24:before{ background:var(--gold); }
+.col .sx{ font-family:var(--display); font-size:12px; letter-spacing:.2em; color:var(--gold); }
+.col .ct{ font-family:var(--display); font-size:22px; margin:6px 0 10px; color:var(--ivory); }
+.col p{ font-size:15.5px; line-height:1.6; margin:0; color:var(--ivory-dim); }
+@media(max-width:680px){ .triade{ grid-template-columns:1fr; } }
+
+/* ---- índice das três tríades (apresentação) ---- */
+.triad-index{ display:flex; flex-direction:column; gap:10px; margin:22px 0; }
+.ti-item{
+  display:flex; justify-content:space-between; align-items:baseline; gap:14px; flex-wrap:wrap;
+  padding:14px 18px; border:1px solid rgba(243,233,214,.14); border-left:3px solid var(--gold);
+  border-radius:8px; background:rgba(243,233,214,.03);
+}
+.ti-name{ font-family:var(--display); font-size:16px; color:var(--ivory); letter-spacing:.02em; }
+.ti-row{ font-family:var(--body); font-style:italic; color:var(--gold); font-size:15px; }
+
+/* ---- parágrafo devocional marcante ---- */
+.devotional{
+  font-family:var(--body); font-style:italic; font-size:clamp(17px,2.2vw,20px); line-height:1.78;
+  color:var(--ivory); max-width:62ch; margin:24px 0; padding-left:20px; border-left:2px solid var(--accent);
+}
+
+/* ---- aprofundamento da Cristológica (acordeão) ---- */
+.triade.deep-list{ display:flex; flex-direction:column; gap:12px; }
+.deep{
+  border:1px solid rgba(243,233,214,.14); border-radius:10px; overflow:hidden;
+  background:rgba(243,233,214,.03); position:relative; animation:rise .6s both;
+}
+.deep:before{ content:""; position:absolute; top:0; left:0; bottom:0; width:4px; }
+.deep.s22:before{ background:#A23A4C; } .deep.s23:before{ background:#3E8C66; } .deep.s24:before{ background:var(--gold); }
+.deep.open{ border-color:rgba(217,169,62,.5); }
+.deep-head{
+  width:100%; display:flex; align-items:center; gap:16px; text-align:left; cursor:pointer;
+  background:transparent; border:none; padding:18px 20px 18px 24px; color:inherit;
+}
+.deep-head:hover{ background:rgba(243,233,214,.03); }
+.deep-head:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
+.dh-emblema{ flex:0 0 auto; display:flex; align-items:center; justify-content:center; width:50px; }
+.dh-text{ flex:1; display:flex; flex-direction:column; gap:2px; }
+.dh-text .sx{ font-family:var(--display); font-size:11px; letter-spacing:.18em; color:var(--gold); text-transform:uppercase; }
+.dh-text .ct{ font-family:var(--display); font-size:21px; color:var(--ivory); }
+.dh-resumo{ font-size:14.5px; color:var(--ivory-dim); line-height:1.5; margin-top:3px; }
+.dh-toggle{
+  flex:0 0 auto; align-self:center; font-family:var(--display); font-size:11px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--gold-bright); white-space:nowrap;
+  border:1px solid rgba(217,169,62,.5); border-radius:18px; padding:7px 13px;
+}
+.deep-body{ padding:4px 24px 24px 24px; animation:rise .5s both; }
+.deep-body .verse{ margin:14px 0 16px; }
+@media(max-width:560px){
+  .deep-head{ flex-wrap:wrap; gap:12px; }
+  .dh-toggle{ order:3; }
+}
+
+/* ---- A Síntese (cartões) ---- */
+.synth{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:22px 0; }
+.synth-card{
+  border:1px solid rgba(243,233,214,.14); border-radius:10px; padding:22px 20px; text-align:center;
+  background:rgba(243,233,214,.04); position:relative; overflow:hidden; animation:rise .6s both;
+}
+.synth-card:before{ content:""; position:absolute; top:0; left:0; right:0; height:4px; }
+.synth-card.s22:before{ background:#A23A4C; } .synth-card.s23:before{ background:#3E8C66; } .synth-card.s24:before{ background:var(--gold); }
+.synth-card .sc-ref{ font-family:var(--display); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); }
+.synth-card .sc-title{ font-family:var(--display); font-size:23px; color:var(--ivory); margin:8px 0 10px; }
+.synth-card p{ font-size:15px; line-height:1.55; margin:0 auto; color:var(--ivory-dim); }
+@media(max-width:680px){ .synth{ grid-template-columns:1fr; } }
+
+/* ---------- roda de reflexão ---------- */
+.spheres{ display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 22px; }
+.drawbox{
+  border:1px solid rgba(243,233,214,.16); border-radius:12px;
+  background:rgba(243,233,214,.035); padding:clamp(22px,4vw,34px); margin-top:8px;
+  position:relative; min-height:150px;
+}
+.drawbox .q-sphere{ font-family:var(--display); font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); }
+.drawbox .q-text{
+  font-family:var(--body); font-style:italic; font-size:clamp(20px,3vw,28px);
+  line-height:1.45; color:var(--ivory); margin:14px 0 22px; min-height:1.4em;
+}
+.drawbox .placeholder{ color:var(--ivory-dim); font-style:italic; font-size:18px; }
+textarea{
+  width:100%; min-height:96px; resize:vertical; margin-top:6px;
+  font-family:var(--body); font-size:17px; line-height:1.6; color:var(--ivory);
+  background:rgba(12,10,18,.5); border:1px solid rgba(243,233,214,.2);
+  border-radius:8px; padding:14px 16px;
+}
+textarea:focus{ outline:none; border-color:var(--gold); box-shadow:0 0 0 3px var(--accent-soft); }
+.row{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; align-items:center; }
+
+.saved{ margin-top:28px; }
+.saved h4{ font-family:var(--display); font-size:14px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin:0 0 12px; }
+.entry{
+  border-left:2px solid var(--accent); padding:4px 0 4px 16px; margin-bottom:18px;
+  animation:rise .5s both;
+}
+.entry .e-q{ font-style:italic; color:var(--ivory); font-size:17px; margin-bottom:4px; }
+.entry .e-a{ color:var(--ivory-dim); font-size:16px; white-space:pre-wrap; }
+.entry .e-meta{ font-family:var(--display); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-bottom:6px; }
+.empty-note{ color:var(--ivory-dim); font-style:italic; }
+
+/* ---------- caminhos práticos ---------- */
+.paths{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; margin-top:14px; }
+.path{
+  border:1px solid rgba(243,233,214,.14); border-radius:10px; padding:22px;
+  background:rgba(243,233,214,.03); transition:all .3s; cursor:pointer;
+}
+.path:hover{ border-color:var(--gold); transform:translateY(-3px); }
+.path.on{ background:var(--accent-soft); border-color:var(--gold); }
+.path .pn{ font-family:var(--display); color:var(--gold); font-size:13px; letter-spacing:.14em; }
+.path .pt{ font-family:var(--display); font-size:20px; color:var(--ivory); margin:6px 0 8px; }
+.path p{ font-size:15px; line-height:1.55; margin:0; }
+.path .check{ margin-top:14px; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--ivory-dim); font-family:var(--display); }
+.path.on .check{ color:var(--gold-bright); }
+.path .check:before{ content:"○  "; }
+.path.on .check:before{ content:"●  "; }
+.quote-soft{ font-style:italic; color:var(--ivory); border-left:2px solid var(--accent); padding-left:18px; margin:22px 0; }
+
+/* ---------- bênção ---------- */
+.tricolon{ text-align:center; margin:34px 0; }
+.tricolon .tl{ font-family:var(--display); font-size:clamp(24px,4vw,34px); margin:14px 0; color:var(--ivory); }
+.tricolon .tl span{ display:block; font-family:var(--body); font-style:italic; font-size:14px; letter-spacing:.18em; color:var(--gold); margin-top:4px; text-transform:uppercase; }
+.amem{ text-align:center; font-family:var(--display); font-weight:600; font-size:clamp(34px,7vw,58px); color:var(--gold-bright); margin:30px 0 10px; letter-spacing:.06em; }
+.center{ text-align:center; }
+.center .lead, .center p{ margin-left:auto; margin-right:auto; }
+
+/* ---------- música ---------- */
+.music{
+  position:fixed; right:18px; bottom:84px; z-index:40;
+  display:flex; align-items:center; gap:10px;
+}
+.music-btn{
+  appearance:none; cursor:pointer; width:54px; height:54px; border-radius:50%;
+  border:1px solid var(--gold); color:var(--gold-bright);
+  background:rgba(12,10,18,.7); backdrop-filter:blur(6px);
+  display:flex; align-items:center; justify-content:center; transition:all .3s;
+}
+.music-btn:hover{ background:var(--accent-soft); transform:scale(1.06); }
+.music-btn.playing{ color:var(--ink); background:linear-gradient(180deg,var(--gold-bright),var(--gold)); }
+.music-lbl{
+  font-family:var(--display); font-size:10px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--ivory-dim); background:rgba(12,10,18,.7); padding:7px 12px; border-radius:20px;
+  backdrop-filter:blur(6px); max-width:0; overflow:hidden; white-space:nowrap; opacity:0; transition:all .35s;
+}
+.music:hover .music-lbl{ max-width:240px; opacity:1; }
+
+/* painel de volume */
+.vol-panel{
+  display:flex; align-items:center; gap:9px;
+  background:rgba(12,10,18,.72); backdrop-filter:blur(6px);
+  border:1px solid rgba(217,169,62,.4); border-radius:24px;
+  padding:8px 14px; transition:all .35s;
+}
+.vol-ico{ color:var(--gold-bright); font-size:15px; line-height:1; }
+.vol-pct{
+  font-family:var(--display); font-size:11px; letter-spacing:.05em;
+  color:var(--ivory-dim); min-width:34px; text-align:right;
+}
+input[type="range"]#vol{
+  -webkit-appearance:none; appearance:none; width:110px; height:4px;
+  background:linear-gradient(to right, var(--gold) 0%, var(--gold) 45%, rgba(243,233,214,.22) 45%);
+  border-radius:4px; outline:none; cursor:pointer; margin:0;
+}
+input[type="range"]#vol::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none; width:15px; height:15px; border-radius:50%;
+  background:var(--gold-bright); border:2px solid #2a2008; cursor:pointer;
+  box-shadow:0 1px 5px rgba(0,0,0,.5);
+}
+input[type="range"]#vol::-moz-range-thumb{
+  width:15px; height:15px; border-radius:50%; background:var(--gold-bright);
+  border:2px solid #2a2008; cursor:pointer;
+}
+input[type="range"]#vol:focus-visible{ box-shadow:0 0 0 3px var(--accent-soft); }
+@media (max-width:560px){
+  .vol-panel{ padding:7px 11px; gap:7px; }
+  input[type="range"]#vol{ width:78px; }
+  .music-lbl{ display:none; }
+}
+.eqbar{ display:inline-flex; gap:2px; align-items:flex-end; height:16px; }
+.eqbar i{ width:3px; background:currentColor; height:5px; border-radius:2px; }
+.music-btn.playing .eqbar i{ animation:eq .9s ease-in-out infinite; }
+.music-btn.playing .eqbar i:nth-child(2){ animation-delay:.2s; }
+.music-btn.playing .eqbar i:nth-child(3){ animation-delay:.4s; }
+.music-btn.playing .eqbar i:nth-child(4){ animation-delay:.1s; }
+@keyframes eq{ 0%,100%{ height:5px; } 50%{ height:15px; } }
+
+.facilitator{
+  margin-top:36px; padding:18px 22px; border:1px dashed rgba(243,233,214,.22);
+  border-radius:10px; background:rgba(243,233,214,.02); max-width:64ch;
+}
+.facilitator b{ font-family:var(--display); letter-spacing:.08em; font-size:13px; text-transform:uppercase; color:var(--gold); }
+.facilitator p{ margin:.5em 0 0; font-size:16px; }
+
+a.credit{ color:var(--gold); text-decoration:none; border-bottom:1px solid rgba(217,169,62,.4); }
+
+/* ---- fluxo da revelação (conclusão) ---- */
+.flow{ display:flex; flex-direction:column; gap:10px; margin:24px auto; max-width:560px; }
+.flow-line{
+  display:flex; align-items:baseline; gap:14px; justify-content:center; flex-wrap:wrap;
+  padding:12px 18px; border:1px solid rgba(243,233,214,.14); border-radius:8px;
+  background:rgba(243,233,214,.03);
+}
+.flow-line .fl-who{ font-family:var(--display); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); }
+.flow-line .fl-say{ font-family:var(--body); font-style:italic; font-size:clamp(16px,2.2vw,19px); color:var(--ivory); }
+
+/* ---- ferramentas da trilha: fonte e apresentação ---- */
+.rail-tools{ display:flex; align-items:center; gap:6px; margin-left:14px; }
+.rtool{
+  appearance:none; cursor:pointer; min-width:30px; height:30px; padding:0 8px;
+  border:1px solid rgba(243,233,214,.3); border-radius:16px; background:rgba(12,10,18,.5);
+  color:var(--ivory); font-family:var(--display); font-size:12px; line-height:1; transition:all .25s;
+}
+.rtool:hover{ border-color:var(--gold); color:var(--gold-bright); }
+.rtool.on{ background:var(--accent-soft); border-color:var(--gold); color:var(--gold-bright); }
+.rtool:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+/* ---- trilha de pontos: visível no desktop, oculta no celular ---- */
+@media (max-width:760px){
+  .steps{ display:none; }                 /* no celular, navega-se por Avançar/Voltar, "Etapa X de Y" e deslizar */
+  .rail{ justify-content:space-between; }
+  .rail-tools{ margin-left:0; }
+}
+
+/* ---- indicador de etapa ---- */
+.nav-progress{
+  font-family:var(--display); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ivory-dim); text-align:center; pointer-events:none; padding:0 8px;
+}
+@media (max-width:560px){
+  .steps{ display:none; }
+  .nav-progress{ display:block; }
+  .rail-tools{ margin-left:8px; }
+}
+
+/* ---- roda: cabeçalho, autoria, dicas ---- */
+.q-head{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+.q-remaining{ font-family:var(--display); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--ivory-dim); }
+.author-input{
+  width:100%; margin-bottom:10px; font-family:var(--body); font-size:16px; color:var(--ivory);
+  background:rgba(12,10,18,.5); border:1px solid rgba(243,233,214,.2); border-radius:8px; padding:11px 14px;
+}
+.author-input:focus{ outline:none; border-color:var(--gold); box-shadow:0 0 0 3px var(--accent-soft); }
+.hint{ font-size:13px; color:var(--ivory-dim); font-style:italic; margin:12px 0 0; }
+.saved-note{ font-size:12.5px; color:var(--ivory-dim); font-style:italic; margin:2px 0 12px; }
+
+/* ---- status da música ---- */
+.music-status{
+  font-family:var(--display); font-size:9.5px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--gold); background:rgba(12,10,18,.72); padding:6px 10px; border-radius:14px;
+  backdrop-filter:blur(6px); white-space:nowrap; align-self:center;
+}
+.music-status:empty{ display:none; }
+
+/* ---- modo apresentação (telão) ---- */
+body.present{ --ivory:#FFF8EA; --ivory-dim:#E7DCC0; }
+body.present .facilitator, body.present .step .tip{ display:none; }
+body.present p, body.present .lead{ color:#F3EAD4; }
+body.present .verse, body.present .sintese{ text-shadow:0 1px 14px rgba(0,0,0,.55); }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
+@media print{
+  .rail,.nav,.music,.aurora,.stars{ display:none !important; }
+  .station{ display:block !important; page-break-after:always; }
+  .deep-body[hidden]{ display:block !important; }
+  body{ background:#fff; color:#111; }
+  .lead,p,.entry .e-a{ color:#222; }
+}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<div class="aurora"></div>
+<canvas class="stars" id="stars"></canvas>
+
+<!-- TRILHA -->
+<header class="rail">
+  <div class="brand">Onde está o Cordeiro?<small>Série Orações Matinais</small></div>
+  <nav class="steps" id="steps" aria-label="Etapas da jornada"></nav>
+  <div class="rail-tools">
+    <button class="rtool" id="fontDown" aria-label="Diminuir o tamanho do texto" title="Diminuir o texto">A−</button>
+    <button class="rtool" id="fontUp" aria-label="Aumentar o tamanho do texto" title="Aumentar o texto">A+</button>
+    <button class="rtool" id="presentBtn" aria-pressed="false" aria-label="Modo apresentação" title="Modo apresentação (telão)">▣</button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+
+  <!-- 0 — ABERTURA -->
+  <section class="station show" data-theme="abertura">
+    <div class="eyebrow">Devocional interativo · Gênesis 22 · João 1 · Apocalipse 5</div>
+    <h1>Onde está<br>o Cordeiro?</h1>
+    <p class="lead" style="margin-top:22px">Uma pergunta atravessa toda a Bíblia. Feita por Isaque no monte Moriá, ela ecoa pela história da redenção e recebe, nas Escrituras, quatro grandes respostas — até que o próprio céu a coroe em adoração.</p>
+    <div class="verse" style="margin-top:26px">“Onde está o cordeiro para o holocausto?”<span class="ref">Gênesis 22.7 · NAA</span></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" data-go="1">Começar a jornada</button>
+      <button class="btn ghost" data-go="5">Ir à Roda de Reflexão</button>
+    </div>
+    <div class="facilitator">
+      <b>Para quem conduz o grupo</b>
+      <p>Avancem etapa a etapa. Em cada uma, leiam o texto em voz alta, observem a síntese e compartilhem suas impressões. Na <em>Roda de Reflexão</em>, sorteiem perguntas e registrem juntos as respostas — várias pessoas podem responder à mesma pergunta. Tudo fica salvo neste dispositivo, e ao final vocês podem baixar ou imprimir o que foi partilhado. Para projetar num telão, usem o botão ▣ (apresentação). Para aumentar ou diminuir o tamanho da fonte, usem os botões A−/A+ no alto. Toquem a música para proporcionar um ambiente de maior concentração.</p>
+    </div>
+    <p style="margin-top:28px; font-size:15px; color:var(--ivory-dim)">por <strong>Arisvaldo Marinho Cunha</strong></p>
+  </section>
+
+  <!-- 1 — A PERGUNTA (Gn 22.7) -->
+  <section class="station" data-theme="pergunta">
+    <div class="movt-num">Primeira cena · Monte Moriá</div>
+    <div class="emblema" aria-hidden="true">
+      <svg width="54" height="58" viewBox="0 0 60 64"><rect x="10" y="48" width="40" height="7" rx="2" fill="var(--gold)"/><path d="M18 48 L23 36 M42 48 L37 36 M30 48 L30 34" stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round"/><path d="M30 10 C37 22 34 30 30 32 C26 30 23 22 30 10 Z" fill="var(--gold)"/><path d="M22 22 C25 28 24 32 22 33 C20 32 19 28 22 22 Z" fill="var(--gold)" opacity=".65"/><path d="M38 22 C41 28 40 32 38 33 C36 32 35 28 38 22 Z" fill="var(--gold)" opacity=".65"/></svg>
+    </div>
+    <div class="eyebrow">Gênesis 22.7 · A necessidade de toda a humanidade</div>
+    <h2>A Pergunta</h2>
+    <p>No monte Moriá, Isaque sobe com o pai. Vê o altar, a lenha e o fogo — mas falta o essencial. E então rompe o silêncio com a pergunta que atravessará toda a Bíblia:</p>
+    <div class="verse">“Onde está o cordeiro para o holocausto?”<span class="ref">Gênesis 22.7 · NAA</span></div>
+    <div class="tags"><span class="tag">Há o altar</span><span class="tag">Há a lenha</span><span class="tag">Há o fogo</span><span class="tag">Falta o Cordeiro</span></div>
+    <p>A pergunta de Isaque não é apenas uma dúvida infantil diante do sacrifício necessário; ela inaugura o grande drama da redenção. “Temos o altar, mas onde está o Cordeiro?”. E esta é, na verdade, a descrição da maior necessidade da humanidade: a salvação. O clamor de Isaque ecoa em toda a história humana, revelando que nenhum sacrifício humano pode reconciliar-nos com Deus. Somente Cristo, o Cordeiro de Deus, é a resposta definitiva. As respostas que Deus dá a esta pergunta ao longo das Escrituras revelam o caminho da Graça, culminando na entrega do Seu Filho, que oferece a grandiosa resposta para a pergunta de Isaque e satisfaz plenamente a necessidade da humanidade.</p>
+    <div class="sintese">Síntese — Toda a humanidade pergunta: onde está o Cordeiro?</div>
+  </section>
+
+  <!-- 2 — A PROMESSA (Gn 22.8) -->
+  <section class="station" data-theme="promessa">
+    <div class="movt-num">Segunda cena · A fé de Abraão</div>
+    <div class="emblema" aria-hidden="true">
+      <svg width="50" height="58" viewBox="0 0 54 64"><circle cx="27" cy="15" r="8" fill="var(--gold)"/><g stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" opacity=".85"><path d="M27 0 V4"/><path d="M11 6 L14 9"/><path d="M43 6 L40 9"/><path d="M5 22 H9"/><path d="M49 22 H45"/></g><path d="M21 24 L15 56 M33 24 L39 56 M27 26 V58" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg>
+    </div>
+    <div class="eyebrow">Gênesis 22.8 · A resposta da fé</div>
+    <h2>A Promessa</h2>
+    <p>Abraão não sabe o “como”, mas conhece o “Quem”. Sua resposta não é evasiva, mas uma confissão de fé no Deus que provê o Cordeiro. Ali, no monte Moriá, a confiança de Abraão antecipa o grande drama da redenção: o Pai que entrega o Seu Filho amado como sacrifício perfeito. O “Deus proverá” de Abraão encontra sua plenitude em Cristo, o Cordeiro de Deus que tira o pecado do mundo.</p>
+    <div class="verse">“Deus proverá para si o cordeiro para o holocausto, meu filho.”<span class="ref">Gênesis 22.8 · NAA</span></div>
+    <div class="tags"><span class="tag">Deus proverá</span><span class="tag">A fé que confia</span><span class="tag">O Cordeiro verdadeiro</span></div>
+    <p>Deus não resolveria apenas o problema daquele dia. Para além do carneiro preso entre os arbustos, Ele apontava para o verdadeiro Cordeiro que, no tempo certo, proveria a redenção do mundo.</p>
+    <div class="sintese">Síntese — Deus mesmo proverá o Cordeiro.</div>
+  </section>
+
+  <!-- 3 — A REVELAÇÃO (Jo 1.29) -->
+  <section class="station" data-theme="revelacao">
+    <div class="movt-num">Terceira cena · Junto ao Jordão</div>
+    <div class="emblema" aria-hidden="true">
+      <svg width="62" height="54" viewBox="0 0 70 60"><ellipse cx="30" cy="30" rx="20" ry="13" fill="var(--gold)"/><circle cx="52" cy="24" r="8" fill="var(--gold)"/><ellipse cx="59" cy="19" rx="3" ry="5" fill="var(--gold)"/><rect x="19" y="41" width="3.5" height="13" rx="1.7" fill="var(--gold)"/><rect x="29" y="41" width="3.5" height="13" rx="1.7" fill="var(--gold)"/><rect x="39" y="41" width="3.5" height="13" rx="1.7" fill="var(--gold)"/></svg>
+    </div>
+    <div class="eyebrow">João 1.29 · A promessa cumprida</div>
+    <h2>A Revelação</h2>
+    <p>Séculos depois, às margens do Jordão, João Batista vê Jesus se aproximar e aponta. O que em Moriá fora apenas anúncio e promessa, agora ganha rosto e nome. O silêncio da pergunta de Isaque e a confiança de Abraão encontram sua resposta definitiva: o Cordeiro providenciado por Deus está diante da humanidade. O drama da redenção, iniciado no altar de Moriá, chega ao seu clímax quando o próprio Filho é revelado como aquele que carrega em si a reconciliação prometida.</p>
+    <div class="verse">“Eis o Cordeiro de Deus, que tira o pecado do mundo!”<span class="ref">João 1.29 · NAA</span></div>
+    <div class="tags"><span class="tag">A promessa cumprida</span><span class="tag">O sacrifício perfeito</span><span class="tag">Ele tira o pecado</span></div>
+    <p>A pergunta de Isaque encontra, enfim, sua resposta no clímax da história da salvação. Em Cristo, Deus não provê apenas um cordeiro para o sacrifício, mas o Cordeiro definitivo: Aquele que carregará sobre Si o pecado da humanidade e inaugurará a reconciliação eterna e definitiva. O que em Moriá foi uma promessa, na cruz se tornaria uma realidade gloriosa e plena: o Cordeiro providenciado por Deus é Seu próprio Filho, entregue por amor, para consumar os últimos capítulos do drama da redenção.</p>
+    <div class="sintese">Síntese — O Cordeiro prometido é revelado: Jesus.</div>
+  </section>
+
+  <!-- 4 — A EXALTAÇÃO (Ap 5.12) -->
+  <section class="station" data-theme="exaltacao">
+    <div class="movt-num">Quarta cena · Diante do trono</div>
+    <div class="emblema" aria-hidden="true">
+      <svg width="66" height="60" viewBox="0 0 74 64"><g stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" opacity=".55"><path d="M37 2 V9"/><path d="M13 12 L18 17"/><path d="M61 12 L56 17"/><path d="M4 34 H11"/><path d="M70 34 H63"/></g><circle cx="37" cy="30" r="21" fill="none" stroke="var(--gold)" stroke-width="1.4" opacity=".45"/><ellipse cx="34" cy="33" rx="16" ry="11" fill="var(--gold)"/><circle cx="52" cy="28" r="7" fill="var(--gold)"/><ellipse cx="58" cy="24" rx="2.6" ry="4.4" fill="var(--gold)"/><rect x="24" y="42" width="3" height="11" rx="1.5" fill="var(--gold)"/><rect x="32" y="42" width="3" height="11" rx="1.5" fill="var(--gold)"/><rect x="40" y="42" width="3" height="11" rx="1.5" fill="var(--gold)"/></svg>
+    </div>
+    <div class="eyebrow">Apocalipse 5.12 · A consumação em adoração</div>
+    <h2>A Exaltação</h2>
+    <p>A última cena não é o Calvário, mas o trono. O Cordeiro que foi morto está agora de pé, exaltado no centro do céu, e toda a criação irrompe em louvor. Este é o glorioso clímax do drama da redenção: Aquele que se entregou em sacrifício é revelado como o vitorioso Senhor, diante de quem se curva a história e em quem se consuma a esperança eterna.</p>
+    <div class="verse">“Digno é o Cordeiro que foi morto de receber o poder, a riqueza, a sabedoria, a força, a honra, a glória e o louvor.”<span class="ref">Apocalipse 5.12 · NAA</span></div>
+    <div class="tags"><span class="tag">O Cordeiro no trono</span><span class="tag">Digno de todo louvor</span><span class="tag">Adoração eterna</span></div>
+    <p>A promessa que começou num altar culmina em adoração sem fim diante do trono celestial. O Cordeiro que foi imolado reina agora, exaltado acima de todo nome, diante de quem todo joelho se dobrará e toda língua confessará que Ele é Senhor. Este é o glorioso clímax da redenção: o sacrifício consumado na cruz se transforma em triunfo eterno no trono, e a criação inteira proclama a majestade daquele que vive e reinará para sempre.</p>
+    <div class="sintese">Síntese — O Cordeiro morto reina e é adorado.</div>
+  </section>
+
+  <!-- 5 — RODA DE REFLEXÃO -->
+  <section class="station" data-theme="roda">
+    <div class="eyebrow">Para conversar e registrar em grupo</div>
+    <h2>Roda de Reflexão</h2>
+    <p>Escolham uma esfera da vida, sorteiem uma pergunta e conversem. Registrem a reflexão do grupo — ao final, baixem ou imprimam tudo o que foi partilhado.</p>
+    <div class="spheres" id="spheres"></div>
+    <div class="drawbox">
+      <div class="q-head">
+        <span class="q-sphere" id="qSphere">Esfera</span>
+        <span class="q-remaining" id="qRemaining"></span>
+      </div>
+      <div class="q-text" id="qTextWrap" aria-live="polite"><span class="placeholder" id="qPlaceholder">Sorteiem a primeira pergunta para começar.</span><span id="qText"></span></div>
+      <button class="btn small" id="drawBtn">Sortear pergunta</button>
+      <div id="answerArea" style="display:none; margin-top:18px">
+        <input type="text" id="author" class="author-input" placeholder="Quem partilhou? (opcional)" aria-label="Quem partilhou (opcional)">
+        <textarea id="answer" placeholder="Registrem aqui a reflexão do grupo…"></textarea>
+        <div class="row">
+          <button class="btn small" id="saveBtn">Guardar reflexão</button>
+          <button class="btn ghost small" id="nextQBtn">Próxima pergunta ▸</button>
+        </div>
+        <p class="hint">Podem guardar várias respostas para a mesma pergunta — cada pessoa contribui. Depois, toquem em “Próxima pergunta”.</p>
+      </div>
+    </div>
+    <div class="saved">
+      <h4>Reflexões guardadas (<span id="count">0</span>)</h4>
+      <p class="saved-note" id="savedNote"></p>
+      <div id="entries"><p class="empty-note">Ainda não há reflexões guardadas.</p></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost small" id="downloadBtn">Baixar reflexões</button>
+        <button class="btn ghost small" id="printBtn">Imprimir</button>
+        <button class="btn ghost small" id="clearBtn">Limpar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 — CAMINHOS PRÁTICOS -->
+  <section class="station" data-theme="caminhos">
+    <div class="eyebrow">Da contemplação à prática</div>
+    <h2>Caminhos para a Semana</h2>
+    <p>Que a jornada desça ao chão dos nossos dias. Toquem em cada caminho para o grupo assumi-lo.</p>
+    <div class="paths" id="paths"></div>
+    <div class="quote-soft">O Cordeiro que Deus proveu em Moriá é o mesmo que João anunciou junto ao Jordão e o mesmo que reina, adorado, diante do trono.</div>
+  </section>
+
+  <!-- 7 — ADORAÇÃO / CONCLUSÃO -->
+  <section class="station center" data-theme="adoracao">
+    <div class="eyebrow">Conclusão</div>
+    <h2>Do altar ao trono,<br>um só Cordeiro</h2>
+    <p class="lead">Observem o fluxo da revelação — a mesma pergunta, respondida através de toda a Escritura:</p>
+    <div class="flow">
+      <div class="flow-line"><span class="fl-who">O Cordeiro procurado</span><span class="fl-say">“Onde está o Cordeiro?”</span></div>
+      <div class="flow-line"><span class="fl-who">O Cordeiro prometido</span><span class="fl-say">“Deus proverá o Cordeiro.”</span></div>
+      <div class="flow-line"><span class="fl-who">O Cordeiro revelado</span><span class="fl-say">“Eis o Cordeiro de Deus.”</span></div>
+      <div class="flow-line"><span class="fl-who">O Cordeiro glorioso</span><span class="fl-say">“Digno é o Cordeiro.”</span></div>
+    </div>
+    <p class="lead" style="font-style:italic">A pergunta conduz à promessa; a promessa conduz à revelação; a revelação culmina em adoração.</p>
+    <div class="amem" style="font-size:clamp(26px,5vw,40px)">“O que farei diante d’Ele?”</div>
+    <div class="row" style="justify-content:center; margin-top:18px">
+      <button class="btn" data-go="5">Voltar à Roda de Reflexão</button>
+      <button class="btn ghost" id="restartBtn">Recomeçar a jornada</button>
+    </div>
+    <p style="margin-top:34px; font-size:13px; color:var(--ivory-dim)">Conteúdo: <strong>Arisvaldo Marinho Cunha</strong> · Série Orações Matinais · Faixa “River of Time”. Textos bíblicos: Nova Almeida Atualizada (NAA), © Sociedade Bíblica do Brasil.</p>
+  </section>
+
+</main>
+
+<!-- NAVEGAÇÃO -->
+<div class="nav">
+  <button class="btn ghost" id="prevBtn">◂ Voltar</button>
+  <div class="spacer"></div>
+  <div class="nav-progress" id="navProgress"></div>
+  <div class="spacer"></div>
+  <button class="btn" id="nextBtn">Avançar ▸</button>
+</div>
+
+<!-- MÚSICA -->
+<div class="music">
+  <span class="music-status" id="musicStatus" role="status" aria-live="polite"></span>
+  <div class="vol-panel">
+    <span class="vol-ico" aria-hidden="true">♪</span>
+    <input type="range" id="vol" min="0" max="100" value="45" step="1" aria-label="Volume da música" title="Volume da música">
+    <span class="vol-pct" id="volPct">45%</span>
+  </div>
+  <span class="music-lbl">Música ambiente — toque para ouvir</span>
+  <button class="music-btn" id="musicBtn" aria-label="Tocar música" title="River of Time">
+    <span class="eqbar"><i></i><i></i><i></i><i></i></span>
+  </button>
+</div>
+
+<script>
+/* ====================== PERSISTÊNCIA (neste dispositivo) ====================== */
+const STORE_KEY='cordeiro-v1';
+const store={
+  ok:false,
+  d:{ reflections:[], volume:0.45, zoom:1, present:false, station:0, paths:[] },
+  load(){ try{ const r=localStorage.getItem(STORE_KEY); if(r) Object.assign(this.d, JSON.parse(r)); this.ok=true; }catch(e){ this.ok=false; } },
+  save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(this.d)); }catch(e){} }
+};
+store.load();
+
+/* ====================== DADOS ====================== */
+const STEP_NAMES = ["Abertura","A Pergunta","A Promessa","A Revelação","A Exaltação","Roda de Reflexão","Caminhos","Adoração"];
+const THEMES = {
+  abertura:  { a:"#1C2233", b:"#0B0E16", accent:"#D9A93E" },
+  pergunta:  { a:"#1E2634", b:"#0A0E16", accent:"#C58B4E" },   /* madrugada de Moriá, brasa */
+  promessa:  { a:"#2A1C0F", b:"#140B04", accent:"#E0A24A" },   /* âmbar da provisão */
+  revelacao: { a:"#16303A", b:"#08161C", accent:"#86C7CC" },   /* luz clara, junto ao Jordão */
+  exaltacao: { a:"#301033", b:"#160718", accent:"#F0CE72" },   /* trono, ouro radiante */
+  roda:      { a:"#141833", b:"#080A18", accent:"#C9A24B" },
+  caminhos:  { a:"#20281C", b:"#0B120A", accent:"#B7A24E" },
+  adoracao:  { a:"#2A1230", b:"#140618", accent:"#F0CE72" }
+};
+
+const QUESTIONS = {
+  "Geral":[
+    "Diante do altar da sua vida, você já fez a pergunta de Isaque: onde está o Cordeiro?",
+    "Qual das respostas — a promessa, a revelação ou a exaltação — mais falou ao seu coração hoje?",
+    "O que muda quando percebemos que toda a Escritura aponta para o mesmo Cordeiro?"],
+  "Família":[
+    "Como a certeza de que “Deus proverá” molda a fé da sua família diante das faltas e incertezas?",
+    "De que maneira vocês têm apresentado o Cordeiro de Deus aos seus filhos?",
+    "Que preocupações e medos a sua família precisa entregar, confiando na provisão de Deus?"],
+  "Igreja":[
+    "Como a igreja pode, à semelhança de João Batista, apontar para o Cordeiro de Deus?",
+    "De que modo a nossa adoração reflete a cena do trono: “Digno é o Cordeiro”?",
+    "Como podemos ajudar uns aos outros a responder à pergunta “o que farei diante d’Ele”?"],
+  "Trabalho":[
+    "Como a confiança na provisão de Deus transforma a sua relação com o trabalho e as necessidades?",
+    "De que maneira você pode ser testemunha do Cordeiro no seu ambiente profissional?",
+    "O que significa, na prática, dar ao Cordeiro a honra e a glória também no seu trabalho?"],
+  "Devocional":[
+    "Onde, hoje, você tem buscado o Cordeiro — e onde ainda não o encontrou?",
+    "A sua vida devocional culmina em adoração, como a cena de Apocalipse 5?",
+    "Diante do Cordeiro que foi morto e reina, o que você fará hoje?"]
+};
+
+const PATHS = [
+  ["I","Contemplar o Cordeiro","Reserve um tempo, a cada dia, para fixar os olhos em Jesus, o Cordeiro de Deus, na leitura e na oração."],
+  ["II","Confiar na provisão","Entregue a Deus uma falta concreta desta semana, repetindo com fé: “O Senhor proverá”."],
+  ["III","Anunciar o Cordeiro","Como João Batista, aponte alguém para Jesus esta semana: “Eis o Cordeiro de Deus”."],
+  ["IV","Adorar o Cordeiro","Dedique um momento de louvor consciente ao Cordeiro que é digno de receber honra e glória."],
+  ["V","Responder","Diante d’Ele, decida um passo concreto de obediência — a resposta à pergunta “o que farei diante d’Ele?”."]
+];
+
+/* ====================== NAVEGAÇÃO ====================== */
+const stations = [...document.querySelectorAll('.station')];
+const stepsWrap = document.getElementById('steps');
+let current = 0;
+
+STEP_NAMES.forEach((name,i)=>{
+  const b=document.createElement('button');
+  b.className='step'; b.setAttribute('aria-label',name);
+  b.innerHTML=`<span class="tip">${name}</span>`;
+  b.addEventListener('click',()=>go(i));
+  stepsWrap.appendChild(b);
+});
+
+function applyTheme(key){
+  const t=THEMES[key]||THEMES.abertura;
+  const r=document.documentElement.style;
+  r.setProperty('--bg-a',t.a); r.setProperty('--bg-b',t.b);
+  r.setProperty('--accent',t.accent);
+  r.setProperty('--glow',hexA(t.accent,.22));
+  r.setProperty('--accent-soft',hexA(t.accent,.16));
+}
+function hexA(hex,a){
+  const h=hex.replace('#',''); const n=parseInt(h,16);
+  const r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function go(i){
+  i=Math.max(0,Math.min(stations.length-1,i));
+  stations[current].classList.remove('show');
+  current=i;
+  const st=stations[current];
+  st.classList.add('show');
+  applyTheme(st.dataset.theme);
+  [...stepsWrap.children].forEach((s,idx)=>{
+    s.classList.toggle('active',idx===current);
+    s.classList.toggle('done',idx<current);
+  });
+  document.getElementById('prevBtn').style.visibility = current===0?'hidden':'visible';
+  const next=document.getElementById('nextBtn');
+  next.style.visibility = current===stations.length-1?'hidden':'visible';
+  window.scrollTo({top:0,behavior:'smooth'});
+  const np=document.getElementById('navProgress');
+  if(np) np.textContent='Etapa '+(current+1)+' de '+stations.length;
+  store.d.station=current; store.save();
+  if(audio.on) audio.setMood(st.dataset.theme);
+}
+document.getElementById('prevBtn').addEventListener('click',()=>go(current-1));
+document.getElementById('nextBtn').addEventListener('click',()=>go(current+1));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
+document.getElementById('restartBtn').addEventListener('click',()=>go(0));
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT') return;
+  if(e.key==='ArrowRight') go(current+1);
+  if(e.key==='ArrowLeft') go(current-1);
+});
+
+/* deslizar (swipe) no celular */
+const stageEl=document.getElementById('stage');
+let touchX=null, touchY=null;
+stageEl.addEventListener('touchstart',e=>{ const t=e.changedTouches[0]; touchX=t.clientX; touchY=t.clientY; },{passive:true});
+stageEl.addEventListener('touchend',e=>{
+  if(touchX==null) return; const t=e.changedTouches[0];
+  const dx=t.clientX-touchX, dy=t.clientY-touchY;
+  if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.6) go(current + (dx<0?1:-1));
+  touchX=touchY=null;
+},{passive:true});
+
+/* ====================== FONTE & MODO APRESENTAÇÃO ====================== */
+let zoom = store.d.zoom || 1;
+function applyZoom(){ stageEl.style.zoom = zoom; store.d.zoom=zoom; store.save(); }
+document.getElementById('fontUp').addEventListener('click',()=>{ zoom=Math.min(1.5,+(zoom+0.1).toFixed(2)); applyZoom(); });
+document.getElementById('fontDown').addEventListener('click',()=>{ zoom=Math.max(0.8,+(zoom-0.1).toFixed(2)); applyZoom(); });
+const presentBtn=document.getElementById('presentBtn');
+function applyPresent(on){
+  document.body.classList.toggle('present',on);
+  presentBtn.classList.toggle('on',on); presentBtn.setAttribute('aria-pressed',on);
+  store.d.present=on; store.save();
+}
+presentBtn.addEventListener('click',()=>{
+  const on=!document.body.classList.contains('present');
+  applyPresent(on);
+  if(on && zoom<1.25){ zoom=1.25; applyZoom(); }
+});
+applyZoom(); applyPresent(!!store.d.present);
+
+/* ====================== RODA DE REFLEXÃO ====================== */
+const spheresWrap=document.getElementById('spheres');
+const qSphereEl=document.getElementById('qSphere');
+const qTextEl=document.getElementById('qText');
+const qPlaceholder=document.getElementById('qPlaceholder');
+const answerArea=document.getElementById('answerArea');
+const answerEl=document.getElementById('answer');
+const entriesEl=document.getElementById('entries');
+const countEl=document.getElementById('count');
+let activeSphere=null, queues={}, currentQ=null;
+let reflections = store.d.reflections;
+const authorEl=document.getElementById('author');
+const qRemaining=document.getElementById('qRemaining');
+
+Object.keys(QUESTIONS).forEach(s=>{
+  const b=document.createElement('button');
+  b.className='lens'; b.textContent=s;
+  b.addEventListener('click',()=>{ activeSphere=s; [...spheresWrap.children].forEach(c=>c.classList.toggle('on',c.textContent===s)); draw(); });
+  spheresWrap.appendChild(b);
+});
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function updateRemaining(){
+  if(!activeSphere){ qRemaining.textContent=''; return; }
+  const left = queues[activeSphere] ? queues[activeSphere].length : QUESTIONS[activeSphere].length;
+  qRemaining.textContent = 'restam '+left+' de '+QUESTIONS[activeSphere].length+' nesta esfera';
+}
+function hasDraft(){ return answerEl.value.trim()!=='' || authorEl.value.trim()!==''; }
+function draw(){
+  if(hasDraft() && !confirm('Há um registro não guardado nesta pergunta. Descartá-lo e sortear outra?')) return;
+  if(!activeSphere){ activeSphere=Object.keys(QUESTIONS)[0]; [...spheresWrap.children][0].classList.add('on'); }
+  if(!queues[activeSphere]||queues[activeSphere].length===0) queues[activeSphere]=shuffle(QUESTIONS[activeSphere]);
+  currentQ=queues[activeSphere].pop();
+  qPlaceholder.style.display='none';
+  qSphereEl.textContent=activeSphere;
+  qTextEl.textContent='“'+currentQ+'”';
+  answerArea.style.display='block';
+  answerEl.value=''; authorEl.value=''; answerEl.focus();
+  updateRemaining();
+}
+document.getElementById('drawBtn').addEventListener('click',draw);
+document.getElementById('nextQBtn').addEventListener('click',draw);
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  if(!currentQ) return;
+  const txt=answerEl.value.trim();
+  reflections.push({ sphere:activeSphere, q:currentQ, who:authorEl.value.trim(), a:txt||'(sem registro escrito — partilhado em voz)' });
+  store.save(); renderEntries();
+  answerEl.value=''; authorEl.value=''; answerEl.focus();  /* mantém a pergunta para outra pessoa contribuir */
+});
+function renderEntries(){
+  countEl.textContent=reflections.length;
+  if(reflections.length===0){ entriesEl.innerHTML='<p class="empty-note">Ainda não há reflexões guardadas.</p>'; return; }
+  entriesEl.innerHTML=reflections.map(r=>`
+    <div class="entry">
+      <div class="e-meta">${esc(r.sphere)}${r.who?' · '+esc(r.who):''}</div>
+      <div class="e-q">“${esc(r.q)}”</div>
+      <div class="e-a">${esc(r.a)}</div>
+    </div>`).join('');
+}
+function esc(s){ return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+document.getElementById('clearBtn').addEventListener('click',()=>{
+  if(reflections.length && confirm('Limpar todas as reflexões guardadas neste dispositivo?')){ reflections.length=0; store.save(); renderEntries(); }
+});
+document.getElementById('downloadBtn').addEventListener('click',()=>{
+  let out='ONDE ESTÁ O CORDEIRO? — Reflexões do grupo\nGênesis 22 · João 1 · Apocalipse 5 · Série Orações Matinais\n'+new Date().toLocaleString('pt-BR')+'\n\n';
+  if(reflections.length===0){ out+='(Nenhuma reflexão registrada.)\n'; }
+  reflections.forEach((r,i)=>{ out+=`${i+1}. [${r.sphere}${r.who?' · '+r.who:''}] ${r.q}\n   → ${r.a}\n\n`; });
+  out+='\n“Digno é o Cordeiro que foi morto de receber o poder, a riqueza, a sabedoria, a força, a honra, a glória e o louvor.” (Ap 5.12, NAA)\nO que farei diante d\u2019Ele?';
+  const blob=new Blob([out],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='reflexoes-onde-esta-o-cordeiro.txt'; a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+
+/* ====================== CAMINHOS ====================== */
+const pathsWrap=document.getElementById('paths');
+pathsWrap.innerHTML=PATHS.map((p,i)=>{
+  const on=store.d.paths.includes(i);
+  return `
+  <div class="path${on?' on':''}" data-i="${i}" tabindex="0" role="button" aria-pressed="${on}">
+    <div class="pn">CAMINHO ${p[0]}</div>
+    <div class="pt">${p[1]}</div>
+    <p>${p[2]}</p>
+    <div class="check">${on?'Caminho assumido':'Assumir este caminho'}</div>
+  </div>`;}).join('');
+pathsWrap.querySelectorAll('.path').forEach(el=>{
+  const idx=+el.dataset.i;
+  const toggle=()=>{ const on=el.classList.toggle('on'); el.setAttribute('aria-pressed',on);
+    el.querySelector('.check').textContent= on?'Caminho assumido':'Assumir este caminho';
+    if(on){ if(!store.d.paths.includes(idx)) store.d.paths.push(idx); }
+    else { store.d.paths=store.d.paths.filter(k=>k!==idx); }
+    store.save(); };
+  el.addEventListener('click',toggle);
+  el.addEventListener('keydown',e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); toggle(); } });
+});
+
+/* ====================== ESTRELAS ====================== */
+(function(){
+  const c=document.getElementById('stars'), x=c.getContext('2d');
+  let stars=[];
+  function size(){ c.width=innerWidth; c.height=innerHeight;
+    stars=Array.from({length:Math.min(90,Math.floor(innerWidth/16))},()=>({
+      x:Math.random()*c.width, y:Math.random()*c.height, r:Math.random()*1.3+.2,
+      p:Math.random()*Math.PI*2, s:Math.random()*.02+.005 })); }
+  size(); addEventListener('resize',size);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(){
+    x.clearRect(0,0,c.width,c.height);
+    for(const st of stars){ st.p+=st.s; const tw=(Math.sin(st.p)+1)/2;
+      x.globalAlpha=.15+tw*.5; x.fillStyle='#F0CE72';
+      x.beginPath(); x.arc(st.x,st.y,st.r,0,7); x.fill(); }
+    if(!reduce) requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ====================== MÚSICA AMBIENTE (faixa MP3) ====================== */
+/* Coloque o arquivo "river-of-time.mp3" na mesma pasta do index.html */
+let trackVolume = (store.d.volume!=null) ? store.d.volume : 0.45;  // lembrado entre visitas
+const bgm = new Audio('river-of-time.mp3');
+bgm.loop = true; bgm.preload = 'auto'; bgm.volume = 0;
+const musicStatus=document.getElementById('musicStatus');
+function setStatus(t){ if(musicStatus) musicStatus.textContent=t||''; }
+let musicFailed=false;
+bgm.addEventListener('playing',()=>{ if(audio.on) setStatus(''); });
+bgm.addEventListener('waiting',()=>{ if(audio.on) setStatus('carregando…'); });
+bgm.addEventListener('error',()=>{ musicFailed=true; audio.on=false; const b=document.getElementById('musicBtn'); if(b) b.classList.remove('playing'); setStatus('música indisponível'); });
+
+const audio = {
+  on:false, fade:null,
+  setMood(){},  /* mantido por compatibilidade com a navegação */
+  start(){
+    this.on = true; bgm.volume = 0;
+    if(bgm.readyState < 3) setStatus('carregando…');
+    const pr = bgm.play();
+    if(pr && pr.then){
+      pr.then(()=>{ this._fadeTo(trackVolume,1600); })
+        .catch(e=>{ console.warn('Não foi possível tocar a faixa:',e); this.on=false; setStatus(musicFailed?'música indisponível':'toque novamente para ouvir');
+          const b=document.getElementById('musicBtn'); if(b){ b.classList.remove('playing'); b.setAttribute('aria-label','Tocar música'); } });
+    } else { this._fadeTo(trackVolume,1600); }
+  },
+  stop(){
+    this.on = false; setStatus('');
+    this._fadeTo(0,900,()=>bgm.pause());  /* pausa mantém o ponto da música */
+  },
+  _fadeTo(target,dur,done){
+    clearInterval(this.fade);
+    const start = bgm.volume, t0 = performance.now();
+    this.fade = setInterval(()=>{
+      const k = Math.min(1,(performance.now()-t0)/dur);
+      bgm.volume = Math.max(0,Math.min(1, start + (target-start)*k));
+      if(k>=1){ clearInterval(this.fade); if(done) done(); }
+    },40);
+  }
+};
+const musicBtn=document.getElementById('musicBtn');
+musicBtn.addEventListener('click',()=>{
+  try{
+    if(audio.on){ audio.stop(); musicBtn.classList.remove('playing'); musicBtn.setAttribute('aria-label','Tocar música'); }
+    else{ audio.start(); musicBtn.classList.add('playing'); musicBtn.setAttribute('aria-label','Pausar música'); }
+  }catch(e){ console.warn('Áudio indisponível:',e); }
+});
+
+/* controle deslizante de volume */
+const volSlider=document.getElementById('vol');
+const volPct=document.getElementById('volPct');
+function paintSlider(v){
+  if(volSlider) volSlider.style.background=
+    `linear-gradient(to right, var(--gold) 0%, var(--gold) ${v}%, rgba(243,233,214,.22) ${v}%)`;
+}
+if(volSlider){
+  volSlider.value=Math.round(trackVolume*100);
+  if(volPct) volPct.textContent=volSlider.value+'%';
+  paintSlider(volSlider.value);
+  volSlider.addEventListener('input',()=>{
+    trackVolume=volSlider.value/100;
+    if(volPct) volPct.textContent=volSlider.value+'%';
+    paintSlider(volSlider.value);
+    store.d.volume=trackVolume; store.save();
+    if(audio.on){ clearInterval(audio.fade); bgm.volume=trackVolume; }  /* aplica na hora, sem fade */
+  });
+}
+
+/* ====================== INÍCIO ====================== */
+const savedNote=document.getElementById('savedNote');
+if(savedNote){
+  savedNote.textContent = store.ok
+    ? 'As reflexões, o volume e a leitura ficam salvos neste dispositivo (use “Limpar” para apagar).'
+    : 'As reflexões ficam guardadas apenas durante esta sessão.';
+}
+renderEntries();
+go(store.d.station || 0);
+</script>
+</body>
+</html>
